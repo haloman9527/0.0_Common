@@ -11,7 +11,7 @@ namespace Atom
 
         public AssetStation(IAssetLoader loader)
         {
-            m_Loader = loader;
+            m_Loader = loader ?? throw new ArgumentNullException(nameof(loader));
             m_AssetHandles =  new List<HandleBase>();
         }
 
@@ -26,16 +26,23 @@ namespace Atom
 
         public void ReleaseAll()
         {
-            for (int i = 0; i < m_AssetHandles.Count; i++)
+            List<Exception> errors = null;
+            for (int i = m_AssetHandles.Count - 1; i >= 0; i--)
             {
                 var handle = m_AssetHandles[i];
-                if (handle.IsValid && handle is IDisposable disposable)
+                m_AssetHandles.RemoveAt(i);
+                try
                 {
-                    disposable.Dispose();
+                    if (handle is IDisposable disposable)
+                        disposable.Dispose();
+                }
+                catch (Exception exception)
+                {
+                    (errors ??= new List<Exception>()).Add(exception);
                 }
             }
-
-            m_AssetHandles.Clear();
+            if (errors != null)
+                throw new AggregateException("资源域释放失败。", errors);
         }
 
         public AssetHandleBase LoadAsset<T>(string location) where T : UnityObject

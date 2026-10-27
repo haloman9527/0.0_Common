@@ -4,7 +4,7 @@ using UnityObject = UnityEngine.Object;
 
 namespace Atom
 {
-    public abstract class AssetsHandleBase : HandleBase
+    public abstract class AssetsHandleBase : HandleBase, IDisposable
     {
         public abstract IReadOnlyList<UnityObject> Assets { get; }
 

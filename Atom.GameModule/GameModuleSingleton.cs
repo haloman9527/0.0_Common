@@ -16,10 +16,15 @@
 
         void IGameModule.UnInit()
         {
-            if (s_Instance == this)
-                s_Instance = null;
-
-            this.UnInit();
+            try
+            {
+                this.UnInit();
+            }
+            finally
+            {
+                if (s_Instance == this)
+                    s_Instance = null;
+            }
         }
 
         void IGameModule.FixedUpdate()

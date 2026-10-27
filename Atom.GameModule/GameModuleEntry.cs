@@ -38,7 +38,28 @@ namespace Atom
             s_GameModules.Add(module);
             s_GameModulesByName.Add(name, module);
             s_GameModuleNames.Add(module, name);
-            module.Init();
+            try
+            {
+                module.Init();
+            }
+            catch
+            {
+                try
+                {
+                    module.UnInit();
+                }
+                catch (Exception cleanupException)
+                {
+                    UnityEngine.Debug.LogException(cleanupException);
+                }
+                finally
+                {
+                    s_GameModules.Remove(module);
+                    s_GameModulesByName.Remove(name);
+                    s_GameModuleNames.Remove(module);
+                }
+                throw;
+            }
         }
 
         public static void UnRegisterGameModule(IGameModule module)
@@ -60,23 +81,22 @@ namespace Atom
 
         public static void Shutdown()
         {
-            var count = s_GameModules.Count;
-            for (var i = 0; i < count; i++)
+            // 按依赖的逆序退出，单个模块失败也继续清理其余模块。
+            while (s_GameModules.Count > 0)
             {
                 try
                 {
-                    s_GameModules[i].UnInit();
+                    UnRegisterGameModule(s_GameModules[s_GameModules.Count - 1]);
                 }
                 catch (Exception e)
                 {
-#if UNITY_EDITOR
                     UnityEngine.Debug.LogException(e);
-#endif
                 }
             }
 
             s_GameModules.Clear();
             s_GameModulesByName.Clear();
+            s_GameModuleNames.Clear();
         }
 
         public static void FixedUpdate()
@@ -90,9 +110,7 @@ namespace Atom
                 }
                 catch (Exception e)
                 {
-#if UNITY_EDITOR
                     UnityEngine.Debug.LogException(e);
-#endif
                 }
             }
         }
@@ -108,9 +126,7 @@ namespace Atom
                 }
                 catch (Exception e)
                 {
-#if UNITY_EDITOR
                     UnityEngine.Debug.LogException(e);
-#endif
                 }
             }
         }
@@ -126,9 +142,7 @@ namespace Atom
                 }
                 catch (Exception e)
                 {
-#if UNITY_EDITOR
                     UnityEngine.Debug.LogException(e);
-#endif
                 }
             }
         }

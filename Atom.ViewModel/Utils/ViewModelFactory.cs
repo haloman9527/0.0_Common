@@ -58,7 +58,10 @@ namespace Atom
                     continue;
                 }
 
-                var attribute = CustomAttributeExtensions.GetCustomAttribute<ViewModelAttribute>(type, true);
+                // Player 的类型扫描会包含继承特性的派生类；只有直接声明的映射可以注册。
+                var attribute = CustomAttributeExtensions.GetCustomAttribute<ViewModelAttribute>(type, false);
+                if (attribute == null)
+                    continue;
                 if (HasDefaultConstructor(type))
                 {
                     var producerType = typeof(ViewModelProducerS<>).MakeGenericType(type);
