@@ -1,0 +1,14 @@
+.atom-number .unity-base-field__input { padding-left: 24px; }
+.atom-number .atom-scrub {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 22px;
+    font-size: 11px;
+    color: #8597aa;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    cursor: resize-horizontal;
+}
+.atom-number .atom-scrub:hover { color: #ffc76b; }
