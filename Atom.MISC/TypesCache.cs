@@ -49,7 +49,14 @@ namespace Atom
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 if (assembly.FullName.StartsWith("UnityEngine.CoreModule")) continue;
+#if UNITY_5_3_OR_NEWER
                 if (!assembly.FullName.Contains("Version=0.0.0")) continue;
+#else
+                // 独立宿主和插件可以使用正式版本号。只扫描本程序集、直接引用它的应用和原有零版本程序集。
+                var current = typeof(TypesCache).Assembly;
+                if (assembly.IsDynamic || assembly != current && !assembly.FullName.Contains("Version=0.0.0") &&
+                    !Array.Exists(assembly.GetReferencedAssemblies(), reference => reference.Name == current.GetName().Name)) continue;
+#endif
                 s_AllTypes.AddRange(assembly.GetTypes());
             }
 

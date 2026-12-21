@@ -197,6 +197,7 @@ namespace Atom
             protected List<ICommand> m_Commands = new List<ICommand>();
             
             public int CommandCount => m_Commands.Count;
+            public IReadOnlyList<ICommand> Commands => m_Commands.AsReadOnly();
             
             public virtual string Description => "Combined Commands";
 
