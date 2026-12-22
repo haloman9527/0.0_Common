@@ -12,3 +12,8 @@
     cursor: resize-horizontal;
 }
 .atom-number .atom-scrub:hover { color: #ffc76b; }
+.atom-vector { min-width: 0; flex-direction: row; align-items: stretch; flex-shrink: 0; }
+.atom-vector > .atom-vector-inputs { flex-direction: row; flex-grow: 1; min-width: 0; margin: 0; padding: 0; border-width: 0; background-color: transparent; }
+.atom-vector .atom-vector-axis { flex-basis: 0; flex-grow: 1; min-width: 0; min-height: 20px; margin: 0 2px; padding: 0; }
+.atom-vector .atom-vector-axis .atom-scrub { width: 15px; -unity-font-style: bold; }
+.atom-vector .atom-vector-axis .unity-base-field__input { flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0; padding: 0 2px 0 16px; }

@@ -32,8 +32,7 @@ namespace Atom.UIElements
         {
             this.read = read;
             this.update = update;
-            if (!style) style = Resources.Load<StyleSheet>("AtomNumberScrub");
-            if (style) field.styleSheets.Add(style);
+            ApplyStyle(field);
             field.AddToClassList("atom-number");
             Grip = new Label("↔") { tooltip = "左右拖动调整数值，Shift 加速，Esc 取消", focusable = true };
             Grip.AddToClassList(GripClass);
@@ -52,6 +51,12 @@ namespace Atom.UIElements
             Grip.RegisterCallback<PointerCaptureOutEvent>(e => { if (pointer == e.pointerId) End(false); });
             Grip.RegisterCallback<PointerCancelEvent>(e => { if (pointer == e.pointerId) End(false); });
             Grip.RegisterCallback<DetachFromPanelEvent>(_ => End(false));
+        }
+
+        internal static void ApplyStyle(VisualElement field)
+        {
+            if (!style) style = Resources.Load<StyleSheet>("AtomNumberScrub");
+            if (style) field.styleSheets.Add(style);
         }
 
         internal void Notify(object value) => ValueChanged?.Invoke(value);
