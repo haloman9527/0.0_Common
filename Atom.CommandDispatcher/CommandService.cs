@@ -31,6 +31,23 @@ namespace Atom
         private CommandGroup         m_CurrentGroup  = null;
         private int                  m_RecordLimit   = 100;
 
+        // 只在命令永久离开历史时通知，撤销栈与重做栈之间移动不释放对象。
+        public interface IHistoryEntry : ICommand
+        {
+            void OnDiscarded();
+        }
+
+        public Exception LastDiscardError { get; private set; }
+
+        private void Discard(ICommand command)
+        {
+            if (command is CombinedCommands combined)
+                foreach (var child in combined.Commands) Discard(child);
+            if (!(command is IHistoryEntry entry)) return;
+            try { entry.OnDiscarded(); }
+            catch (Exception error) { LastDiscardError = error; }
+        }
+
         public CommandService(int recordLimit = 0)
         {
             this.m_RecordLimit = recordLimit;
@@ -38,12 +55,17 @@ namespace Atom
 
         private void Register(ICommand command)
         {
+            var redo = m_RedoList.Count == 0 ? null : m_RedoList.ToArray();
             m_RedoList.Clear();
             m_UndoList.AddLast(command);
-            while (m_RecordLimit > 0 && m_UndoList.Count > m_RecordLimit)
+            ICommand expired = null;
+            if (m_RecordLimit > 0 && m_UndoList.Count > m_RecordLimit)
             {
+                expired = m_UndoList.First.Value;
                 m_UndoList.RemoveFirst();
             }
+            if (redo != null) foreach (var item in redo) Discard(item);
+            if (expired != null) Discard(expired);
         }
 
         public int UndoCount => m_UndoList.Count;
@@ -170,8 +192,10 @@ namespace Atom
         {
             lock (m_Lock)
             {
+                var entries = m_UndoList.Concat(m_RedoList).ToArray();
                 m_UndoList.Clear();
                 m_RedoList.Clear();
+                foreach (var command in entries) Discard(command);
             }
         }
 

@@ -64,8 +64,11 @@ namespace Atom
 
             var oldValue = field;
             field = value;
-            m_ValueChangedEvents.Publish(propertyName, new ValueChangedArg<T>() { oldValue = oldValue, newValue = value });
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (m_ValueChangedEvents.HasEvent(propertyName))
+                DispatchNotification(() => m_ValueChangedEvents.Publish(propertyName, new ValueChangedArg<T>() { oldValue = oldValue, newValue = value }));
+            if (PropertyChanged != null)
+                foreach (PropertyChangedEventHandler handler in PropertyChanged.GetInvocationList())
+                    DispatchNotification(() => handler(this, new PropertyChangedEventArgs(propertyName)));
             OnPropertyChanged(propertyName);
             return true;
         }
@@ -84,6 +87,9 @@ namespace Atom
         {
             m_ValueChangedEvents.Unregister(name);
         }
+
+        // 允许编辑宿主把外部订阅通知延迟到提交后。
+        protected virtual void DispatchNotification(Action action) => action();
 
         protected virtual void OnPropertyChanged(string propertyName)
         {
