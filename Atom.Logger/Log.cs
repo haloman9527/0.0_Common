@@ -1,10 +1,12 @@
-﻿using System;
+using System;
 
 namespace Atom
 {
     public static class Log
     {
         private static ILogger logger;
+
+        public static bool IsConfigured => logger != null;
 
         public static ILogger Logger
         {
