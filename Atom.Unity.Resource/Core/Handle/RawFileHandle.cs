@@ -2,7 +2,7 @@
 
 namespace Atom
 {
-    public abstract class RawFileHandleBase : HandleBase, IDisposable
+    public abstract class RawFileHandleBase : AssetHandleBase, IDisposable
     {
         public abstract event Action<RawFileHandleBase> OnCompleted;
 
